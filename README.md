@@ -9,7 +9,9 @@ Sony Spresense と ELTRES 通信を使って、CO2 濃度と位置情報を交�
 - `software/arduino/co2_eltres_mapper/`
   - Spresense 側の Arduino スケッチ一式
 - `software/matlab/`
-  - CLIP Viewer Lite API からデータを取得し、地図上へ表示する MATLAB コード
+  - CLIP Viewer Lite API からデータを取得し、分析・状態保存・ダッシュボード出力を行う MATLAB コード
+- `software/web/`
+  - MATLAB が書き出したライブデータを遠隔閲覧するための静的 Web ダッシュボード
 
 ## ディレクトリ構成
 
@@ -35,7 +37,19 @@ spresense_eltres_co2_mapping/
          ├─ getLatestPayload.m
          ├─ parseGpsString.m
          ├─ extractPayloadFields.m
-         └─ normalizePayloadTimestamp.m
+         ├─ normalizePayloadTimestamp.m
+         ├─ updateLiveStateFromPayload.m
+         ├─ buildDashboardSnapshot.m
+         └─ writeDashboardArtifacts.m
+   ├─ output/
+   │  └─ .gitkeep
+   └─ web/
+      ├─ README.md
+      ├─ index.html
+      ├─ styles.css
+      ├─ app.js
+      └─ data/
+         └─ live_dashboard.example.json
 ```
 
 ## 使い方の流れ
@@ -44,7 +58,8 @@ spresense_eltres_co2_mapping/
 2. Arduino IDE で `software/arduino/co2_eltres_mapper/co2_eltres_mapper.ino` を開く
 3. `app_config.h` の設定値を必要に応じて調整する
 4. MATLAB 側で `config_template.m` をコピーして `config.m` を作り、API キーなどを設定する
-5. `main_realtime_map.m` を実行する
+5. `main_realtime_map.m` を実行して、`software/output/` と `software/web/data/` にライブ成果物を書き出す
+6. 必要なら `software/web/` を静的ホスティングして、遠隔地からダッシュボードを見る
 
 ## 注意
 
@@ -52,17 +67,22 @@ spresense_eltres_co2_mapping/
 - `software/matlab/config.m` は `.gitignore` に入れて、認証情報をコミットしないようにしてください。
 - ELTRES ライブラリや MH-Z19B 用ライブラリのバージョン差で微修正が必要な場合があります。
 - Arduino 側では MH-Z19B のウォームアップ時間を見込み、CO2 の異常ジャンプは非ブロッキングで保留するようにしています。
-- MATLAB 側では GPS/CO2 を別々に受信しても、時刻差と重複を見ながら安全に 1 点へ統合します。
+- MATLAB 側では GPS/CO2 を別々に受信しても、時刻差と重複を見ながら安全に 1 点へ統合し、履歴 CSV と Web 用 JSON を同時に更新します。
 
-Sensing Solution ハッカソン 2024  2次審査の結果について、ご連絡いたします。
-厳正なる審査の結果、大変残念ではございますが貴チームの提案の「 Spresenseを活用したCO2濃度解析」は 【不通過】となりました。
-何卒ご了承くださいますようお願いいたします。
+## 審査コメントを踏まえた改善方針（Sensing Solution ハッカソン 2024　【2次審査】）
 
-【審査委員からのコメント】
-------------------
-導入事例で示した結果は，実現性を良くアピールしていると思います．遠隔地からリアルタイムで現在の濃度分布を見ることができれば，より実用性をアピールできると思います．
-CO2量の可視化の実現までたどり着いているという観点では目標が達成されているが、繋いだだけとも言えるのでもう一工夫あると良かった。
-CO2濃度を可視化することまでは良いが、それによる削減効果について納得できる説明が欲しかった。
-SpresenseとELTRESをうまく活用しコンパクトな系で社会実装の実現性の高いCO2濃度マッピングシステムを作製した。都会/郊外,
-昼/夜の実際の計測を行いその有用性も実証している優れた提案である。
-流れは良いから、ファイル構成から見直して再生成してもいいかもしれない。
+審査委員からは、本システムについて「Spresense と ELTRES を活用したコンパクトで実現性の高い CO2 濃度マッピング」として評価を頂きました。特に、都会/郊外、昼/夜の実測を通じて有用性を示せている点は、本提案の強みです。
+
+一方で、今後さらに実用性を高めるための改善ポイントも示されました。本リポジトリでは、そのコメントを次の改善テーマとして受け止めています。
+
+- 遠隔地からリアルタイムで現在の濃度分布を確認できる見せ方を強化する
+- 可視化するだけでなく、CO2 削減効果や都市環境改善への示唆をより納得感のある形で説明する
+- センサーと通信を単につないだ構成にとどまらず、データ処理や表示方法でも一工夫加える
+- README、ハードウェア説明、Arduino、MATLAB を役割ごとに整理し、全体の流れが追いやすい構成にする
+
+今回の再構築では、上記コメントに対して次の形で対応しています。
+
+- MATLAB 側にライブ状態保存、履歴 CSV 出力、JSON ダッシュボード出力を追加
+- Web 側に Leaflet ベースの遠隔閲覧ダッシュボードを追加
+- CO2 の最新値だけでなく、郊外目標との差分や平均削減余地も算出
+- `software/arduino`、`software/matlab`、`software/web`、`software/output` に役割分担を整理

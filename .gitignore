@@ -1,3 +1,6 @@
 software/matlab/config.m
+software/output/live_state.mat
+software/output/sample_history.csv
+software/web/data/live_dashboard.json
 temp_matlab_check.m
 temp_matlab_checkcode.m

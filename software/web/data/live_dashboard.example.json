@@ -1,0 +1,38 @@
+{
+  "generatedAt": "",
+  "projectName": "SPRESENSE + ELTRES CO2 Mapping",
+  "deviceId": "",
+  "status": {
+    "hasLiveData": false,
+    "pollIntervalSec": 60,
+    "sampleCount": 0,
+    "liveSampleAgeSec": null
+  },
+  "targets": {
+    "cleanAirBaselinePpm": 420,
+    "suburbanTargetPpm": 500,
+    "elevatedThresholdPpm": 650,
+    "hotspotThresholdPpm": 800
+  },
+  "summary": {
+    "latestPpm": null,
+    "rollingMeanPpm": null,
+    "networkMeanPpm": null,
+    "latestExcessOverTargetPpm": null,
+    "averageReductionPotentialPpm": null,
+    "latestReductionPotentialPct": null,
+    "hotspotCount": 0,
+    "elevatedCount": 0,
+    "backgroundCount": 0
+  },
+  "insights": [
+    "まだ計測サンプルがありません。MATLAB の監視ループを開始すると、ここにリアルタイム分析が表示されます。",
+    "遠隔閲覧用の Web ダッシュボードは live_dashboard.json の更新に追従します。"
+  ],
+  "latestSample": [],
+  "map": {
+    "center": [35.6762, 139.6503],
+    "zoom": 11,
+    "samples": []
+  }
+}

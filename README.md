@@ -1,5 +1,7 @@
 # SPRESENSE + ELTRES CO2 Mapping
 
+開発者: 近藤悠太 (Kondo Yuta)
+
 Sony Spresense と ELTRES 通信を使って、CO2 濃度と位置情報を交互に送信し、CLIP Viewer Lite と MATLAB でリアルタイム可視化するためのサンプル構成です。
 
 この zip には以下を含みます。

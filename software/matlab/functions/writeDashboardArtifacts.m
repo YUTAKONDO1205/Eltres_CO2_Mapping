@@ -40,7 +40,21 @@ end
 end
 
 function writeTextFile(filePath, textValue)
-fileId = fopen(filePath, 'w');
+% Web 側の fetch が書き込み途中の壊れた JSON を読まないように、
+% 一時ファイルへ書いてから rename することで擬似アトミックに更新する。
+filePathChar = char(filePath);
+tempPath = [filePathChar, '.tmp'];
+
+fileId = fopen(tempPath, 'w');
+if fileId == -1
+    error('writeDashboardArtifacts:openFailed', '書き込み用ファイルを開けませんでした: %s', tempPath);
+end
 cleaner = onCleanup(@() fclose(fileId));
 fprintf(fileId, '%s', textValue);
+clear cleaner;
+
+[ok, msg] = movefile(tempPath, filePathChar, 'f');
+if ~ok
+    error('writeDashboardArtifacts:renameFailed', '一時ファイルの置換に失敗しました: %s', msg);
+end
 end

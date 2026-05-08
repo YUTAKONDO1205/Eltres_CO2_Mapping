@@ -45,8 +45,8 @@ function renderMetrics(data) {
   const metricGrid = document.getElementById("metric-grid");
   metricGrid.innerHTML = metrics.map(([label, value]) => `
     <article class="metric-card">
-      <h3>${label}</h3>
-      <p>${value}</p>
+      <h3>${escapeHtml(label)}</h3>
+      <p>${escapeHtml(value)}</p>
     </article>
   `).join("");
 
@@ -76,12 +76,13 @@ function renderInsights(data) {
     ? data.insights
     : ["まだ分析メッセージがありません。MATLAB のライブ収集を開始してください。"];
 
-  insightList.innerHTML = insights.map((insight) => `<li>${insight}</li>`).join("");
+  insightList.innerHTML = insights.map((insight) => `<li>${escapeHtml(insight)}</li>`).join("");
 }
 
 function renderRecentSamples(data) {
   const recentSamplesBody = document.getElementById("recent-samples");
-  const samples = Array.isArray(data.map?.samples) ? [...data.map.samples].reverse().slice(0, 8) : [];
+  const allSamples = Array.isArray(data.map?.samples) ? data.map.samples : [];
+  const samples = allSamples.slice(-8).reverse();
 
   if (samples.length === 0) {
     recentSamplesBody.innerHTML = `
@@ -92,14 +93,18 @@ function renderRecentSamples(data) {
     return;
   }
 
-  recentSamplesBody.innerHTML = samples.map((sample) => `
+  recentSamplesBody.innerHTML = samples.map((sample) => {
+    const classification = String(sample.classification ?? "");
+    const safeClassification = /^[a-zA-Z0-9_-]+$/.test(classification) ? classification : "";
+    return `
     <tr>
-      <td>${sample.timestamp ?? "--"}</td>
-      <td>${formatPpm(sample.co2ppm)}</td>
-      <td><span class="badge ${sample.classification}">${sample.classification}</span></td>
-      <td>${formatPpm(sample.excessOverSuburbanPpm)}</td>
+      <td>${escapeHtml(sample.timestamp ?? "--")}</td>
+      <td>${escapeHtml(formatPpm(sample.co2ppm))}</td>
+      <td><span class="badge ${safeClassification}">${escapeHtml(classification)}</span></td>
+      <td>${escapeHtml(formatPpm(sample.excessOverSuburbanPpm))}</td>
     </tr>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function renderMap(data) {
@@ -124,10 +129,10 @@ function renderMap(data) {
     });
 
     marker.bindPopup(`
-      <strong>${formatPpm(sample.co2ppm)}</strong><br>
-      ${sample.timestamp ?? "--"}<br>
-      分類: ${sample.classification}<br>
-      郊外目標との差: ${formatPpm(sample.excessOverSuburbanPpm)}
+      <strong>${escapeHtml(formatPpm(sample.co2ppm))}</strong><br>
+      ${escapeHtml(sample.timestamp ?? "--")}<br>
+      分類: ${escapeHtml(sample.classification)}<br>
+      郊外目標との差: ${escapeHtml(formatPpm(sample.excessOverSuburbanPpm))}
     `);
 
     marker.addTo(markersLayer);
@@ -167,6 +172,18 @@ function formatInteger(value) {
     return "--";
   }
   return `${Math.round(value)}`;
+}
+
+function escapeHtml(value) {
+  if (value === null || value === undefined) {
+    return "";
+  }
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 async function refreshDashboard() {

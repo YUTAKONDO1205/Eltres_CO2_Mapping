@@ -50,8 +50,19 @@ if ~isstruct(payload)
 end
 
 if isfield(payload, 'gps') && ~isempty(payload.gps)
-    gpsField = payload.gps;
-    return;
+    candidate = payload.gps;
+    if ischar(candidate) || isstring(candidate)
+        gpsField = candidate;
+        return;
+    end
+    if isstruct(candidate)
+        latValue = extractFirstField(candidate, ["latitude", "lat"]);
+        lonValue = extractFirstField(candidate, ["longitude", "lon", "lng"]);
+        if ~isempty(latValue) && ~isempty(lonValue)
+            gpsField = sprintf('%.8f %.8f', double(latValue), double(lonValue));
+            return;
+        end
+    end
 end
 
 if isfield(payload, 'position') && isstruct(payload.position)

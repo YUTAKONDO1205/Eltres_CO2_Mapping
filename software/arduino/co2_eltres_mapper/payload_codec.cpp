@@ -41,19 +41,19 @@ bool hasExpectedCoordinateFormat(const String &value, size_t degreeDigits) {
 namespace PayloadCodec {
 
 bool buildGpsPayload(uint8_t *payload, const eltres_board_gga_info &gga) {
-  memset(payload, 0x00, PAYLOAD_SIZE);
-  payload[0] = PAYLOAD_TYPE_GPS;
-
-  String lat = String(reinterpret_cast<const char *>(gga.m_lat));
-  String lon = String(reinterpret_cast<const char *>(gga.m_lon));
-
   if (gga.m_pos_status == 0) {
     return false;
   }
 
+  String lat = String(reinterpret_cast<const char *>(gga.m_lat));
+  String lon = String(reinterpret_cast<const char *>(gga.m_lon));
+
   if (!hasExpectedCoordinateFormat(lat, 2) || !hasExpectedCoordinateFormat(lon, 3)) {
     return false;
   }
+
+  memset(payload, 0x00, PAYLOAD_SIZE);
+  payload[0] = PAYLOAD_TYPE_GPS;
 
   // 緯度 ddmm.mmmm を想定
   payload[1] = packTwoDigits(lat.charAt(0), lat.charAt(1));
@@ -68,21 +68,20 @@ bool buildGpsPayload(uint8_t *payload, const eltres_board_gga_info &gga) {
   payload[8] = packTwoDigits(lon.charAt(6), lon.charAt(7));
   payload[9] = packTwoDigits(lon.charAt(8), lon.charAt(9));
 
-  payload[14] = 0x00;
   payload[15] = static_cast<uint8_t>(gga.m_pos_status);
   return true;
 }
 
 bool buildCo2Payload(uint8_t *payload, float co2ppm) {
-  memset(payload, 0x00, PAYLOAD_SIZE);
-  payload[0] = PAYLOAD_TYPE_CO2;
-
   if (isnan(co2ppm) || isinf(co2ppm) || co2ppm < 0.0f) {
     return false;
   }
 
   uint32_t raw = 0;
   memcpy(&raw, &co2ppm, sizeof(float));
+
+  memset(payload, 0x00, PAYLOAD_SIZE);
+  payload[0] = PAYLOAD_TYPE_CO2;
 
   payload[9]  = static_cast<uint8_t>((raw >> 24) & 0xFF);
   payload[10] = static_cast<uint8_t>((raw >> 16) & 0xFF);

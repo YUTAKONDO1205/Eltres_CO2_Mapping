@@ -34,4 +34,4 @@ Arduino 側では GPS と CO2 を交互送信します。
 - 直近と同じ payload は自動でスキップし、GPS と CO2 の時刻差が大きい組み合わせは地図へ追加しません。
 - `updateLiveStateFromPayload.m` がペアリングと重複排除を担当します。
 - `buildDashboardSnapshot.m` が遠隔閲覧向けのメトリクスと説明文を生成します。
-- 実環境では `latest` だけでなく履歴 API を使う方が安定する場合があります。
+- 現在環境では `latest` だけでなく履歴 API を使う方が安定する場合があります。
